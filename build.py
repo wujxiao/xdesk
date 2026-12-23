@@ -670,22 +670,19 @@ def build_flutter_deb(version, features):
     system2('mkdir -p tmpdeb/usr/share/xdesk')
     system2('mkdir -p tmpdeb/usr/share/xdesk/files/systemd/')
     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
-    system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
     system2('mkdir -p tmpdeb/usr/share/applications/')
     system2('mkdir -p tmpdeb/usr/share/polkit-1/actions')
     system2('rm tmpdeb/usr/bin/xdesk || true')
     system2(
         f'cp -r {flutter_build_dir}/* tmpdeb/usr/share/xdesk/')
     system2(
-        'cp ../res/rustdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
+        'cp ../res/xdesk.service ../res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
     system2(
         'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
     system2(
-        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
+        'cp ../res/xdesk.desktop tmpdeb/usr/share/applications/')
     system2(
-        'cp ../res/rustdesk.desktop tmpdeb/usr/share/applications/xdesk.desktop')
-    system2(
-        'cp ../res/rustdesk-link.desktop tmpdeb/usr/share/applications/xdesk-link.desktop')
+        'cp ../res/xdesk-link.desktop tmpdeb/usr/share/applications/')
     system2(
         "echo \"#!/bin/sh\" >> tmpdeb/usr/share/xdesk/files/polkit && chmod a+x tmpdeb/usr/share/xdesk/files/polkit")
     # Bundle libdrmtap.so only when this build actually enabled the `drm` feature (not with
@@ -764,22 +761,19 @@ def build_deb_from_folder(version, binary_folder):
     system2('mkdir -p tmpdeb/usr/share/xdesk')
     system2('mkdir -p tmpdeb/usr/share/xdesk/files/systemd/')
     system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
-    system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
     system2('mkdir -p tmpdeb/usr/share/applications/')
     system2('mkdir -p tmpdeb/usr/share/polkit-1/actions')
     system2('rm tmpdeb/usr/bin/xdesk || true')
     system2(
         f'cp -r ../{binary_folder}/* tmpdeb/usr/share/xdesk/')
     system2(
-        'cp ../res/rustdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
+        'cp ../res/xdesk.service ../res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
     system2(
         'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
     system2(
-        'cp ../res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
+        'cp ../res/xdesk.desktop tmpdeb/usr/share/applications/')
     system2(
-        'cp ../res/rustdesk.desktop tmpdeb/usr/share/applications/xdesk.desktop')
-    system2(
-        'cp ../res/rustdesk-link.desktop tmpdeb/usr/share/applications/xdesk-link.desktop')
+        'cp ../res/xdesk-link.desktop tmpdeb/usr/share/applications/')
     system2(
         "echo \"#!/bin/sh\" >> tmpdeb/usr/share/xdesk/files/polkit && chmod a+x tmpdeb/usr/share/xdesk/files/polkit")
     # Where the capture library comes from for a `--package <folder>` drm build. Two shapes are
@@ -1055,17 +1049,14 @@ def main():
                 system2('dpkg-deb -R rustdesk.deb tmpdeb')
                 system2('mkdir -p tmpdeb/usr/share/xdesk/files/systemd/')
                 system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
-                system2('mkdir -p tmpdeb/usr/share/icons/hicolor/scalable/apps/')
                 system2(
-                    'cp res/rustdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
+                    'cp res/xdesk.service res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
                 system2(
                     'cp res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
                 system2(
-                    'cp res/scalable.svg tmpdeb/usr/share/icons/hicolor/scalable/apps/rustdesk.svg')
+                    'cp res/xdesk.desktop tmpdeb/usr/share/applications/')
                 system2(
-                    'cp res/rustdesk.desktop tmpdeb/usr/share/applications/xdesk.desktop')
-                system2(
-                    'cp res/rustdesk-link.desktop tmpdeb/usr/share/applications/xdesk-link.desktop')
+                    'cp res/xdesk-link.desktop tmpdeb/usr/share/applications/')
                 os.system('cp -a DEBIAN/* tmpdeb/DEBIAN/')
                 system2('strip tmpdeb/usr/bin/xdesk')
                 system2('mkdir -p tmpdeb/usr/share/xdesk')

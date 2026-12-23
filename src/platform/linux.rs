@@ -3486,6 +3486,16 @@ fn switch_service(stop: bool) -> String {
     }
 }
 
+fn linux_integration_name() -> String {
+    if crate::is_rustdesk()
+        && std::env::current_exe()
+            .is_ok_and(|path| path.file_name().is_some_and(|name| name == "xdesk"))
+    {
+        return "xdesk".to_owned();
+    }
+    crate::get_app_name().to_lowercase()
+}
+
 pub fn uninstall_service(show_new_window: bool, _: bool) -> bool {
     if !has_cmd("systemctl") {
         // Failed when installed + flutter run + started by `show_new_window`.
@@ -3493,8 +3503,8 @@ pub fn uninstall_service(show_new_window: bool, _: bool) -> bool {
     }
     log::info!("Uninstalling service...");
     let cp = switch_service(true);
-    let app_name = crate::get_app_name().to_lowercase();
-    // systemctl kill rustdesk --tray, execute cp first
+    let app_name = linux_integration_name();
+    // Stopping the service can also stop the tray; copy the config first.
     if !run_cmds_privileged(&format!(
         "{cp} systemctl disable {app_name}; systemctl stop {app_name};"
     )) {
@@ -3515,7 +3525,7 @@ pub fn install_service() -> bool {
     }
     log::info!("Installing service...");
     let cp = switch_service(false);
-    let app_name = crate::get_app_name().to_lowercase();
+    let app_name = linux_integration_name();
     if !run_cmds_privileged(&format!(
         "{cp} systemctl enable {app_name}; systemctl start {app_name};"
     )) {
@@ -3526,7 +3536,7 @@ pub fn install_service() -> bool {
 
 fn check_if_stop_service() {
     if Config::get_option("stop-service".into()) == "Y" {
-        let app_name = crate::get_app_name().to_lowercase();
+        let app_name = linux_integration_name();
         allow_err!(run_cmds(&format!(
             "systemctl disable {app_name}; systemctl stop {app_name}"
         )));
@@ -3637,7 +3647,7 @@ fn get_shortcuts_inhibitor_app_id() -> String {
             }
         }
     } else {
-        format!("{}.desktop", crate::get_app_name().to_lowercase())
+        format!("{}.desktop", linux_integration_name())
     }
 }
 

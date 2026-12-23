@@ -32,8 +32,9 @@ package() {
   fi
   mkdir -p "${pkgdir}/usr/bin"
   pushd ${pkgdir} && ln -s /usr/share/xdesk/xdesk usr/bin/xdesk && popd
-  install -Dm 644 $HBB/res/rustdesk.service "${pkgdir}/usr/share/xdesk/files/rustdesk.service"
-  install -Dm 644 $HBB/res/rustdesk.desktop "${pkgdir}/usr/share/xdesk/files/xdesk.desktop"
-  install -Dm 644 $HBB/res/rustdesk-link.desktop "${pkgdir}/usr/share/xdesk/files/xdesk-link.desktop"
+  install -Dm 644 $HBB/res/xdesk.service "${pkgdir}/usr/share/xdesk/files/xdesk.service"
+  install -Dm 644 $HBB/res/migrate-xdesk-linux.sh "${pkgdir}/usr/share/xdesk/files/migrate-xdesk-linux.sh"
+  install -Dm 644 $HBB/res/xdesk.desktop "${pkgdir}/usr/share/xdesk/files/xdesk.desktop"
+  install -Dm 644 $HBB/res/xdesk-link.desktop "${pkgdir}/usr/share/xdesk/files/xdesk-link.desktop"
   install -Dm 644 $HBB/res/128x128@2x.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/xdesk.png"
 }

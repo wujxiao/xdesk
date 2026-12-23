@@ -8,9 +8,6 @@ Type=simple
 ExecStart=/usr/bin/xdesk --service
 # kill --tray and --server both
 ExecStop=pkill -f "xdesk --"
-# below two lines do not work, have to use above one line
-#ExecStop=pkill -f "rustdesk --tray"
-#ExecStop=pkill -f "rustdesk --server"
 PIDFile=/run/xdesk.pid
 KillMode=mixed
 TimeoutStopSec=30

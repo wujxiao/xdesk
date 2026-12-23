@@ -5,38 +5,34 @@
 # arg 1:  the new package version
 post_install() {
 	# do something here
-	cp /usr/share/xdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
+	sh /usr/share/xdesk/files/migrate-xdesk-linux.sh || return
+	cp /usr/share/xdesk/files/xdesk.service /etc/systemd/system/xdesk.service
 	cp /usr/share/xdesk/files/xdesk.desktop /usr/share/applications/
 	cp /usr/share/xdesk/files/xdesk-link.desktop /usr/share/applications/
 	systemctl daemon-reload
-	systemctl enable rustdesk
-	systemctl start rustdesk
+	systemctl enable xdesk.service
+	systemctl start xdesk.service
 	update-desktop-database
 }
 
 # arg 1:  the new package version
 # arg 2:  the old package version
 pre_upgrade() {
-    systemctl stop rustdesk || true
+    systemctl stop xdesk.service || true
 }
 
 # arg 1:  the new package version
 # arg 2:  the old package version
 post_upgrade() {
-	cp /usr/share/xdesk/files/rustdesk.service /etc/systemd/system/rustdesk.service
-	cp /usr/share/xdesk/files/xdesk.desktop /usr/share/applications/
-	cp /usr/share/xdesk/files/xdesk-link.desktop /usr/share/applications/
-	systemctl daemon-reload
-	systemctl enable rustdesk
-	systemctl start rustdesk
-	update-desktop-database
+	post_install "$1"
 }
 
 # arg 1:  the old package version
 pre_remove() {
-	systemctl stop rustdesk || true
-	systemctl disable rustdesk || true
-	rm /etc/systemd/system/rustdesk.service || true
+	systemctl stop xdesk.service || true
+	systemctl disable xdesk.service || true
+	rm -f /etc/systemd/system/xdesk.service
+	systemctl daemon-reload
 }
 
 # arg 1:  the old package version

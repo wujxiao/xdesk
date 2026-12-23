@@ -31,6 +31,9 @@ xDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIBUTI
 
 [**BINARY DOWNLOAD**](https://github.com/wujxiao/xdesk/releases)
 
+On systemd-based Linux installs, xDesk uses `xdesk.service` and `xdesk.desktop`.
+Package upgrades migrate the legacy unit only if it launches xDesk.
+
 ## Dependencies
 
 Desktop versions use Flutter or Sciter (deprecated) for GUI. This tutorial is for Sciter only, since it is easier and more friendly to start. Check out our [CI](https://github.com/wujxiao/xdesk/blob/master/.github/workflows/flutter-build.yml) for building the Flutter version.

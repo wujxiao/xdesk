@@ -31,14 +31,15 @@
       "name": "xdesk",
       "buildsystem": "simple",
       "build-commands": [
-        "bsdtar -Oxf rustdesk.deb data.tar.xz | bsdtar -xf -",
+        "bsdtar -Oxf xdesk.deb data.tar.xz | bsdtar -xf -",
         "cp -r usr/* /app/",
-        "mkdir -p /app/bin && ln -s /app/share/xdesk/xdesk /app/bin/xdesk"
+        "mkdir -p /app/bin /app/share/metainfo && ln -s /app/share/xdesk/xdesk /app/bin/xdesk",
+        "install -m 644 com.dotin.xdesk.metainfo.xml /app/share/metainfo/com.dotin.xdesk.metainfo.xml"
       ],
       "sources": [
         {
           "type": "file",
-          "path": "rustdesk.deb"
+          "path": "xdesk.deb"
         },
         {
           "type": "file",

@@ -3140,7 +3140,7 @@ jobs:
 
       - name: Rename Binary
         run: |
-          mv xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.deb appimage/rustdesk.deb
+          mv xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.deb appimage/xdesk.deb
 
       - name: Build appimage package
         shell: bash
@@ -3217,7 +3217,7 @@ jobs:
 
       - name: Rename Binary
         run: |
-          mv xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.deb flatpak/rustdesk.deb
+          mv xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.deb flatpak/xdesk.deb
 
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build xdesk flatpak package for ${{ matrix.job.arch }}
@@ -3244,7 +3244,7 @@ jobs:
             pushd flatpak
             git clone https://github.com/flathub/shared-modules.git
             git -C shared-modules checkout 34add58f536223b780a3c9f077980cdaa51fc81f || exit 1
-            flatpak-builder --user --install-deps-from=flathub -y --force-clean --repo=repo ./build ./rustdesk.json
+            flatpak-builder --user --install-deps-from=flathub -y --force-clean --repo=repo ./build ./xdesk.json
             flatpak build-bundle ./repo xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.flatpak com.dotin.xdesk
 
       - name: Publish flatpak package

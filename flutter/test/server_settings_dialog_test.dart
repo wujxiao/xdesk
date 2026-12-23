@@ -2,17 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/generated_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/widgets/dialog.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
+import 'package:flutter_hbb/models/server_model.dart';
 
 class _Binding extends Fake implements RustdeskImpl {
+  @override
+  bool isCustomClient({dynamic hint}) => false;
+
   @override
   String translate(
           {required String name, required String locale, dynamic hint}) =>
       name;
 }
 
+class _Server extends Fake implements ServerModel {}
+
 void main() {
+  testWidgets('scam warning unlocks agreement after ten seconds',
+      (tester) async {
+    platformFFI.setBindingForTesting(_Binding());
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ScamWarningDialog(serverModel: _Server())),
+    ));
+
+    final agree = find.byType(ElevatedButton);
+    expect(find.text('I Agree (10s)'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(agree).onPressed, isNull);
+
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text('I Agree (1s)'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(agree).onPressed, isNull);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('I Agree'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(agree).onPressed, isNotNull);
+  });
+
   testWidgets('server settings do not expose the configured API server',
       (tester) async {
     platformFFI.setBindingForTesting(_Binding());

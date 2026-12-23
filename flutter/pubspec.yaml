@@ -133,6 +133,9 @@ dependency_overrides:
   flutter_plugin_android_lifecycle: 2.0.17
 
 # rerun: flutter pub run flutter_launcher_icons
+# For Android adaptive foregrounds and the iOS AppIcon catalog, use assets/icon.svg
+# at 90% scale, center the mark, and leave the canvas transparent on Android
+# or fill it with solid white on iOS. Do not reuse the shadowed desktop PNG.
 flutter_icons:
   image_path: "../xdesk.png"
   remove_alpha_ios: true

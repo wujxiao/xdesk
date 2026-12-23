@@ -9,7 +9,7 @@ This project is mainly derived from <https://github.com/MediaPortal/MediaPortal-
 1. `python preprocess.py`, see `python preprocess.py -h` for help.
 2. Build the .sln solution.
 
-For xDesk releases, pass `--agpl-license` to show the repository license in the MSI.
+For xDesk releases, run `python preprocess.py --arp --agpl-license -d ../../xdesk --app-name xDesk` from the MSI project directory. This selects the xDesk executable and installer identity and shows the repository license in the MSI.
 
 Run `msiexec /i package.msi /l*v install.log` to record the log.
 

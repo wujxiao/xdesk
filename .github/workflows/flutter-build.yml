@@ -565,7 +565,8 @@ jobs:
         if: env.UPLOAD_ARTIFACT == 'true'
         run: |
           pushd ./res/msi
-          python preprocess.py --arp --agpl-license -d ../../xdesk
+          python preprocess.py --arp --agpl-license -d ../../xdesk --app-name xDesk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
@@ -603,6 +604,7 @@ jobs:
           }
           pushd ./res/msi
           python preprocess.py --arp --agpl-license --template --revision-version 0 -d ../../xdesk-msi-template --app-name RDAPPNAM
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           msbuild Package/Package.wixproj -t:Rebuild -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1

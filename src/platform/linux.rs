@@ -3470,9 +3470,9 @@ fn switch_service(stop: bool) -> String {
         .unwrap_or_default();
     Config::set_option("stop-service".into(), if stop { "Y" } else { "" }.into());
     if !home.is_empty() && home != "/root" && !Config::get().is_empty() {
-        let app_name_lower = crate::get_app_name().to_lowercase();
         let app_name0 = crate::get_app_name();
-        let config_subdir = format!(".config/{}", app_name_lower);
+        let config_project = Config::config_project_name();
+        let config_subdir = format!(".config/{}", config_project.to_lowercase());
 
         // SECURITY: Quote all paths to prevent shell injection from paths containing
         // spaces, semicolons, or other special characters.
@@ -3480,7 +3480,11 @@ fn switch_service(stop: bool) -> String {
         let src2 = shell_quote(&format!("{}/{}/{}2.toml", home, config_subdir, app_name0));
         let dst = shell_quote(&format!("/root/{}/", config_subdir));
 
-        format!("cp -f {} {}; cp -f {} {};", src1, dst, src2, dst)
+        if config_project != app_name0 {
+            format!("mkdir -p -m 700 {dst} && cp -f {src1} {src2} {dst};")
+        } else {
+            format!("cp -f {} {}; cp -f {} {};", src1, dst, src2, dst)
+        }
     } else {
         "".to_owned()
     }

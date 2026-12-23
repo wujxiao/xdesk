@@ -9,6 +9,11 @@
 
 ## xDesk
 
+The standard desktop client uses a separate configuration directory:
+`~/Library/Preferences/com.carriez.xDesk` on macOS, `%APPDATA%\xDesk\config` on
+Windows, and `$XDG_CONFIG_HOME/xdesk` (default `~/.config/xdesk`) on Linux.
+Existing RustDesk settings and recent connections are not copied or deleted.
+
 xDesk is an independently maintained remote desktop application based on
 [RustDesk](https://github.com/rustdesk/rustdesk). It is not affiliated with or
 endorsed by the RustDesk project.

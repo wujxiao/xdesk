@@ -289,6 +289,7 @@ pub fn is_installed_daemon(prompt: bool) -> bool {
             .arg(daemon_plist_body)
             .arg(agent_plist_body)
             .arg(&get_active_username())
+            .arg(hbb_common::config::Config::config_project_name())
             .status()
         {
             Err(e) => {

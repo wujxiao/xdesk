@@ -2409,7 +2409,11 @@ jobs:
             # runner's still install it. Everything else here is built against this container's
             # glibc 2.27 (the x86_64 Flutter engine needs 2.18), so on x86_64 any 2.28+ requirement
             # can only have come from libdrmtap; the aarch64 flutter-elinux engine is not measured.
-            check_rpm_drm() {
+            check_rpm() {
+              if [[ "$(rpm -qp --queryformat '%{NAME}' "$1")" != "xdesk" ]]; then
+                echo "::error::$1 does not have the RPM package name xdesk"
+                exit 1
+              fi
               if ! rpm -qlp "$1" | grep -qx /usr/lib/rustdesk/libdrmtap.so.0; then
                 echo "::error::$1 has no /usr/lib/rustdesk/libdrmtap.so.0"
                 exit 1
@@ -2430,8 +2434,8 @@ jobs:
             esac
             HBB=`pwd` rpmbuild ./res/rpm-flutter.spec -bb
             pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
-            for name in rustdesk*??.rpm; do
-                check_rpm_drm "$name"
+            for name in xdesk-*.${{ matrix.job.arch }}.rpm; do
+                check_rpm "$name"
                 mv "$name" /workspace/"${name%%.rpm}.rpm"
             done
 
@@ -2445,8 +2449,8 @@ jobs:
             esac
             HBB=`pwd` rpmbuild ./res/rpm-flutter-suse.spec -bb
             pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
-            for name in rustdesk*??.rpm; do
-                check_rpm_drm "$name"
+            for name in xdesk-*.${{ matrix.job.arch }}.rpm; do
+                check_rpm "$name"
                 mv "$name" /workspace/"${name%%.rpm}-suse.rpm"
             done
 
@@ -2489,7 +2493,7 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           files: |
             xdesk-*.deb
-            rustdesk-*.rpm
+            xdesk-*.rpm
 
       # x86_64 also uploads on a PR (upload-artifact false), where it is the only way to get at the
       # deb that was just built.

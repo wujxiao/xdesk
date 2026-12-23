@@ -14,6 +14,16 @@ The standard desktop client uses a separate configuration directory:
 Windows, and `$XDG_CONFIG_HOME/xdesk` (default `~/.config/xdesk`) on Linux.
 Existing RustDesk settings and recent connections are not copied or deleted.
 
+New desktop logs for the standard client are written to `~/Library/Logs/xDesk`
+on macOS, `%APPDATA%\xDesk\log` on Windows, and `~/.local/share/logs/xDesk` on
+Linux. Existing logs are left in place.
+
+On RPM-based Linux distributions, the package is named `xdesk`. Older xDesk
+RPMs used the package name `rustdesk`, which is also used by upstream RustDesk.
+The new package does not automatically replace either one. If upgrading an
+older xDesk RPM, verify it is xDesk, uninstall that package, then install the
+new `xdesk` RPM. The packages share install paths and cannot coexist.
+
 xDesk is an independently maintained remote desktop application based on
 [RustDesk](https://github.com/rustdesk/rustdesk). It is not affiliated with or
 endorsed by the RustDesk project.

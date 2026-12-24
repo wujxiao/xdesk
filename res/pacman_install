@@ -5,7 +5,6 @@
 # arg 1:  the new package version
 post_install() {
 	# do something here
-	sh /usr/share/xdesk/files/migrate-xdesk-linux.sh || return
 	cp /usr/share/xdesk/files/xdesk.service /etc/systemd/system/xdesk.service
 	cp /usr/share/xdesk/files/xdesk.desktop /usr/share/applications/
 	cp /usr/share/xdesk/files/xdesk-link.desktop /usr/share/applications/

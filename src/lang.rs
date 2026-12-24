@@ -276,7 +276,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
             && name != "server-oss-not-support-tip"
             && name != "powered_by_me"
         {
-            if crate::is_rustdesk() {
+            if crate::is_standard_client() {
                 s = s.replace("RustDesk", "xDesk");
             } else {
                 let app_name = crate::get_app_name();

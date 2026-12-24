@@ -109,7 +109,7 @@ void showServerSettingsWithValue(
 
     Widget buildField(
         String label, TextEditingController controller, String errorMsg,
-        {bool autofocus = false}) {
+        {bool autofocus = false, bool maskStoredKey = false}) {
       if (isDesktop || isWeb) {
         return Row(
           children: [
@@ -127,6 +127,7 @@ void showServerSettingsWithValue(
                     EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 showLabelText: false,
                 autofocus: autofocus,
+                maskStoredKey: maskStoredKey,
               ).workaroundFreezeLinuxMint(),
             ),
           ],
@@ -137,6 +138,7 @@ void showServerSettingsWithValue(
         label: label,
         controller: controller,
         errorMsg: errorMsg,
+        maskStoredKey: maskStoredKey,
       ).workaroundFreezeLinuxMint();
     }
 
@@ -161,7 +163,7 @@ void showServerSettingsWithValue(
                         relayServerMsg.value),
                     SizedBox(height: 8),
                   ],
-                  buildField('Key', keyCtrl, ''),
+                  buildField('Key', keyCtrl, '', maskStoredKey: true),
                   if (isInProgress)
                     Padding(
                       padding: EdgeInsets.only(top: 8),
@@ -192,32 +194,71 @@ void showServerSettingsWithValue(
   });
 }
 
-TextFormField serverSettingsTextFormField({
+Widget serverSettingsTextFormField({
   required String label,
   required TextEditingController controller,
   required String errorMsg,
   String? Function(String?)? validator,
   bool autofocus = false,
   bool showLabelText = true,
+  bool maskStoredKey = false,
   EdgeInsetsGeometry? contentPadding,
 }) {
-  return TextFormField(
-    controller: controller,
-    decoration: InputDecoration(
-      labelText: showLabelText ? label : null,
-      errorText: errorMsg.isEmpty ? null : errorMsg,
-      contentPadding: contentPadding,
+  final decoration = InputDecoration(
+    labelText: showLabelText ? label : null,
+    errorText: errorMsg.isEmpty ? null : errorMsg,
+    contentPadding: contentPadding,
+  );
+  const maskCharacter = '*';
+  TextFormField field({bool masked = false}) => TextFormField(
+        controller: controller,
+        decoration: decoration,
+        validator: validator,
+        autofocus: autofocus,
+        obscureText: masked,
+        obscuringCharacter: maskCharacter,
+        keyboardType: TextInputType.visiblePassword,
+        textCapitalization: TextCapitalization.none,
+        autocorrect: false,
+        enableSuggestions: false,
+        smartDashesType: SmartDashesType.disabled,
+        smartQuotesType: SmartQuotesType.disabled,
+        enableIMEPersonalizedLearning: false,
+        spellCheckConfiguration: const SpellCheckConfiguration.disabled(),
+      );
+  if (!maskStoredKey) return field();
+
+  return Focus(
+    canRequestFocus: false,
+    child: ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final masked = !Focus.of(context).hasFocus && value.text.isNotEmpty;
+        return Stack(
+          children: [
+            Opacity(
+              opacity: masked ? 0 : 1,
+              alwaysIncludeSemantics: true,
+              child: field(masked: masked),
+            ),
+            if (masked)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: InputDecorator(
+                      decoration: decoration,
+                      child: Text(
+                        maskCharacter * 32,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     ),
-    validator: validator,
-    autofocus: autofocus,
-    keyboardType: TextInputType.visiblePassword,
-    textCapitalization: TextCapitalization.none,
-    autocorrect: false,
-    enableSuggestions: false,
-    smartDashesType: SmartDashesType.disabled,
-    smartQuotesType: SmartQuotesType.disabled,
-    enableIMEPersonalizedLearning: false,
-    spellCheckConfiguration: const SpellCheckConfiguration.disabled(),
   );
 }
 

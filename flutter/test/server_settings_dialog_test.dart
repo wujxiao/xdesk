@@ -67,6 +67,53 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('server key is visible while focused and masked on blur',
+      (tester) async {
+    final controller = TextEditingController(text: 'short-key');
+    final otherFocus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(otherFocus.dispose);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            serverSettingsTextFormField(
+              label: 'Key',
+              controller: controller,
+              errorMsg: '',
+              maskStoredKey: true,
+            ),
+            TextField(focusNode: otherFocus),
+          ],
+        ),
+      ),
+    ));
+
+    final mask = find.text('*' * 32);
+    final keyField = find.byType(TextField).first;
+    final editable = find.byType(EditableText).first;
+    expect(mask, findsOneWidget);
+    expect(tester.widget<EditableText>(editable).obscureText, isTrue);
+
+    await tester.tap(keyField);
+    await tester.pump();
+    expect(mask, findsNothing);
+    expect(tester.widget<EditableText>(editable).obscureText, isFalse);
+    final replacement = 'b' * 80;
+    await tester.enterText(keyField, replacement);
+
+    otherFocus.requestFocus();
+    await tester.pump();
+    expect(mask, findsOneWidget);
+    expect(tester.widget<EditableText>(editable).obscureText, isTrue);
+    expect(controller.text, replacement);
+
+    controller.clear();
+    await tester.pump();
+    expect(mask, findsNothing);
+  });
+
   testWidgets('server settings text fields preserve literal input',
       (tester) async {
     final controller = TextEditingController(text: 'AbCdR1c1E=');

@@ -3,8 +3,8 @@ Version:    1.5.5
 Release:    0
 Summary:    RPM package
 License:    GPL-3.0
-URL:        https://rustdesk.com
-Vendor:     rustdesk <info@rustdesk.com>
+URL:        https://github.com/wujxiao/xdesk
+Vendor:     xDesk
 Conflicts:  rustdesk
 Requires:   gtk3 libxcb libXfixes alsa-lib libva gstreamer1-plugins-base
 Recommends: libayatana-appindicator-gtk3 libxdo libdrm.so.2()(64bit) libEGL.so.1()(64bit) libGLESv2.so.2()(64bit)
@@ -29,25 +29,23 @@ The best open-source remote desktop client software, written in Rust.
 
 %install
 
-mkdir -p "%{buildroot}/usr/share/rustdesk" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/rustdesk"
+mkdir -p "%{buildroot}/usr/share/xdesk" && cp -r ${HBB}/flutter/build/linux/x64/release/bundle/* -t "%{buildroot}/usr/share/xdesk"
 mkdir -p "%{buildroot}/usr/bin"
-install -Dm 644 $HBB/res/migrate-xdesk-linux.sh -t "%{buildroot}/usr/share/rustdesk/files"
-install -Dm 644 $HBB/res/xdesk.service -t "%{buildroot}/usr/share/rustdesk/files"
-install -Dm 644 $HBB/res/xdesk.desktop -t "%{buildroot}/usr/share/rustdesk/files"
-install -Dm 644 $HBB/res/xdesk-link.desktop -t "%{buildroot}/usr/share/rustdesk/files"
+install -Dm 644 $HBB/res/xdesk.service -t "%{buildroot}/usr/share/xdesk/files"
+install -Dm 644 $HBB/res/xdesk.desktop -t "%{buildroot}/usr/share/xdesk/files"
+install -Dm 644 $HBB/res/xdesk-link.desktop -t "%{buildroot}/usr/share/xdesk/files"
 install -Dm 644 $HBB/res/128x128@2x.png "%{buildroot}/usr/share/icons/hicolor/256x256/apps/xdesk.png"
 mkdir -p "%{buildroot}/usr/lib/rustdesk"
 so=$(find "${DRMTAP_PREBUILT_DIR:-${HBB}/third_party/libdrmtap/build-pkg}" -maxdepth 1 -type f -name 'libdrmtap.so.0.*' 2>/dev/null || true)
 if [ -n "$so" ]; then install -Dm 755 "$so" -t "%{buildroot}/usr/lib/rustdesk"; ln -s "$(basename "$so")" "%{buildroot}/usr/lib/rustdesk/libdrmtap.so.0"; fi
 
 %files
-/usr/share/rustdesk/*
+/usr/share/xdesk/*
 /usr/lib/rustdesk
-/usr/share/rustdesk/files/migrate-xdesk-linux.sh
-/usr/share/rustdesk/files/xdesk.service
+/usr/share/xdesk/files/xdesk.service
 /usr/share/icons/hicolor/256x256/apps/xdesk.png
-/usr/share/rustdesk/files/xdesk.desktop
-/usr/share/rustdesk/files/xdesk-link.desktop
+/usr/share/xdesk/files/xdesk.desktop
+/usr/share/xdesk/files/xdesk-link.desktop
 
 %changelog
 # let's skip this for now
@@ -65,11 +63,10 @@ case "$1" in
 esac
 
 %post
-sh /usr/share/rustdesk/files/migrate-xdesk-linux.sh || exit $?
-cp /usr/share/rustdesk/files/xdesk.service /etc/systemd/system/xdesk.service
-cp /usr/share/rustdesk/files/xdesk.desktop /usr/share/applications/
-cp /usr/share/rustdesk/files/xdesk-link.desktop /usr/share/applications/
-ln -sf /usr/share/rustdesk/xdesk /usr/bin/xdesk
+cp /usr/share/xdesk/files/xdesk.service /etc/systemd/system/xdesk.service
+cp /usr/share/xdesk/files/xdesk.desktop /usr/share/applications/
+cp /usr/share/xdesk/files/xdesk-link.desktop /usr/share/applications/
+ln -sf /usr/share/xdesk/xdesk /usr/bin/xdesk
 systemctl daemon-reload
 systemctl enable xdesk.service
 systemctl start xdesk.service
@@ -95,7 +92,7 @@ case "$1" in
     rm /usr/bin/xdesk || true
     rmdir /usr/lib/rustdesk || true
     rmdir /usr/local/rustdesk || true
-    rmdir /usr/share/rustdesk || true
+    rmdir /usr/share/xdesk || true
     rm /usr/share/applications/xdesk.desktop || true
     rm /usr/share/applications/xdesk-link.desktop || true
     update-desktop-database

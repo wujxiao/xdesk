@@ -1234,8 +1234,8 @@ pub fn get_app_name() -> String {
 }
 
 #[inline]
-pub fn is_rustdesk() -> bool {
-    hbb_common::config::APP_NAME.read().unwrap().eq("RustDesk")
+pub fn is_standard_client() -> bool {
+    hbb_common::config::APP_NAME.read().unwrap().eq("xDesk")
 }
 
 #[inline]
@@ -1245,11 +1245,7 @@ pub fn get_uri_prefix() -> String {
 
 #[cfg(target_os = "macos")]
 pub fn get_full_name() -> String {
-    format!(
-        "{}.{}",
-        hbb_common::config::ORG.read().unwrap(),
-        hbb_common::config::APP_NAME.read().unwrap(),
-    )
+    hbb_common::config::Config::macos_identifier()
 }
 
 pub fn is_setup(name: &str) -> bool {
@@ -2282,7 +2278,7 @@ pub fn check_process(arg: &str, mut same_uid: bool) -> bool {
         if same_uid && p.user_id() != my_uid {
             continue;
         }
-        // on mac, p.cmd() get "/Applications/RustDesk.app/Contents/MacOS/RustDesk", "XPC_SERVICE_NAME=com.carriez.RustDesk_server"
+        // On macOS, the command line can include XPC_SERVICE_NAME after the executable.
         let parg = if p.cmd().len() <= 1 { "" } else { &p.cmd()[1] };
         if arg.is_empty() {
             if !parg.starts_with("--") {
@@ -2713,7 +2709,7 @@ pub fn get_builtin_option(key: &str) -> String {
 
 #[inline]
 pub fn is_custom_client() -> bool {
-    get_app_name() != "RustDesk"
+    !is_standard_client()
 }
 
 pub fn verify_login(_raw: &str, _id: &str) -> bool {

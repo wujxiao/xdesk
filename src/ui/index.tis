@@ -384,11 +384,14 @@ function open_custom_server_dialog() {
     var old_api = configOptions["api-server"] || "";
     var old_id = configOptions["custom-rendezvous-server"] || "";
     var old_key = configOptions["key"] || "";
+    var draft_key = old_key;
+    var editing_key = false;
+    var key_mask = "********************************";
     msgbox("custom-server", "ID/Relay Server", "<div .form .set-password> \
             <div><span>" + translate("ID Server") + ": </span><input|text .outline-focus name='id' value='" + old_id + "' /></div> \
             <div><span>" + translate("Relay Server") + ": </span><input|text name='relay' value='" + old_relay + "' /></div> \
             <div><span>" + translate("API Server") + ": </span><input|text name='api' value='" + old_api + "' /></div> \
-            <div><span>" + translate("Key") + ": </span><input|text name='key' value='" + old_key + "' /></div> \
+            <div><span>" + translate("Key") + ": </span><input|text id='server-key' name='key' value='" + (old_key ? key_mask : "") + "' /></div> \
             </div> \
             ", "", function(res=null, show_progress) {
                 if (!res) return;
@@ -396,7 +399,7 @@ function open_custom_server_dialog() {
                 var id = (res.id || "").trim();
                 var relay = (res.relay || "").trim();
                 var api = (res.api || "").trim().toLowerCase();
-                var key = (res.key || "").trim();
+                var key = ((editing_key ? res.key : draft_key) || "").trim();
                 if (id == old_id && relay == old_relay && key == old_key && api == old_api) return;
                 if (id) {
                     var err = handler.test_if_valid_server(id, true);
@@ -419,6 +422,19 @@ function open_custom_server_dialog() {
                 handler.set_options(configOptions);
                 if (typeof show_progress === 'function') show_progress(-1);
             }, 260, get_msgbox_width());
+    var key_field = $(#msgbox #server-key);
+    if (key_field) {
+        key_field.on("focus", function() {
+            editing_key = true;
+            key_field.value = draft_key;
+        });
+        key_field.on("blur", function() {
+            if (!editing_key) return;
+            draft_key = key_field.value;
+            editing_key = false;
+            key_field.value = draft_key ? key_mask : "";
+        });
+    }
 }
 
 function open_whitelist_dialog() {

@@ -3176,6 +3176,10 @@ jobs:
       - build-xdesk-linux
       - build-xdesk-linux-sciter
     runs-on: ${{ matrix.job.on }}
+    container:
+      # SDK 24.08 dropped appstream-compose; flatpak-builder 1.4 uses host appstreamcli.
+      image: ubuntu:24.04
+      options: --privileged
     if: ${{ inputs.upload-artifact }}
     strategy:
       fail-fast: false
@@ -3183,28 +3187,31 @@ jobs:
         job:
           - {
               target: x86_64-unknown-linux-gnu,
-              # https://github.com/ostreedev/ostree/commit/4bac96a8c817beda37448f9b8c662162bb619981
-              distro: ubuntu22.04,
               on: ubuntu-22.04,
               arch: x86_64,
               suffix: "",
             }
           - {
               target: x86_64-unknown-linux-gnu,
-              distro: ubuntu22.04,
               on: ubuntu-22.04,
               arch: x86_64,
               suffix: "-sciter",
             }
           - {
               target: aarch64-unknown-linux-gnu,
-              # try out newer flatpak since error of "error: Nothing matches org.freedesktop.Platform in remote flathub"
-              distro: ubuntu22.04,
               on: ubuntu-22.04-arm,
               arch: aarch64,
               suffix: "",
             }
     steps:
+      - name: Install Flatpak build tools
+        shell: bash
+        run: |
+          apt-get update -y
+          apt-get install -y ca-certificates git flatpak flatpak-builder
+          flatpak-builder --version
+          appstreamcli compose --help >/dev/null
+
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -3221,33 +3228,15 @@ jobs:
         run: |
           mv xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.deb flatpak/xdesk.deb
 
-      - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
-        name: Build xdesk flatpak package for ${{ matrix.job.arch }}
-        id: flatpak
-        with:
-          arch: ${{ matrix.job.arch }}
-          distro: ${{ matrix.job.distro }}
-          githubToken: ${{ !inputs.upload-artifact && github.token || '' }}
-          setup: |
-            ls -l "${PWD}"
-          dockerRunArgs: |
-            --volume "${PWD}:/workspace"
-          shell: /bin/bash
-          install: |
-            apt-get update -y
-            apt-get install -y git flatpak flatpak-builder
-          run: |
-            # disable git safe.directory
-            git config --global --add safe.directory "*"
-            pushd /workspace
-            # flatpak deps
-            flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-            # package
-            pushd flatpak
-            git clone https://github.com/flathub/shared-modules.git
-            git -C shared-modules checkout 34add58f536223b780a3c9f077980cdaa51fc81f || exit 1
-            flatpak-builder --user --install-deps-from=flathub -y --force-clean --repo=repo ./build ./xdesk.json
-            flatpak build-bundle ./repo xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.flatpak com.dotin.xdesk
+      - name: Build xdesk flatpak package for ${{ matrix.job.arch }}
+        shell: bash
+        working-directory: flatpak
+        run: |
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          git clone https://github.com/flathub/shared-modules.git
+          git -C shared-modules checkout 34add58f536223b780a3c9f077980cdaa51fc81f
+          flatpak-builder --user --install-deps-from=flathub -y --force-clean --repo=repo ./build ./xdesk.json
+          flatpak build-bundle ./repo xdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.flatpak com.dotin.xdesk
 
       - name: Publish flatpak package
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1

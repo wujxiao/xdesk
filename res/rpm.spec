@@ -3,8 +3,8 @@ Version:    1.5.5
 Release:    0
 Summary:    RPM package
 License:    GPL-3.0
-URL:        https://rustdesk.com
-Vendor:     rustdesk <info@rustdesk.com>
+URL:        https://github.com/wujxiao/xdesk
+Vendor:     xDesk
 Conflicts:  rustdesk
 Requires:   gtk3 libxcb libXfixes alsa-lib libva2 gstreamer1-plugins-base
 Recommends: libayatana-appindicator-gtk3 libxdo
@@ -24,26 +24,24 @@ The best open-source remote desktop client software, written in Rust.
 
 %install
 mkdir -p %{buildroot}/usr/bin/
-mkdir -p %{buildroot}/usr/share/rustdesk/
-mkdir -p %{buildroot}/usr/share/rustdesk/files/
+mkdir -p %{buildroot}/usr/share/xdesk/
+mkdir -p %{buildroot}/usr/share/xdesk/files/
 mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps/
 install -m 755 $HBB/target/release/xdesk %{buildroot}/usr/bin/xdesk
-install $HBB/libsciter-gtk.so %{buildroot}/usr/share/rustdesk/libsciter-gtk.so
-install $HBB/res/migrate-xdesk-linux.sh %{buildroot}/usr/share/rustdesk/files/
-install $HBB/res/xdesk.service %{buildroot}/usr/share/rustdesk/files/
+install $HBB/libsciter-gtk.so %{buildroot}/usr/share/xdesk/libsciter-gtk.so
+install $HBB/res/xdesk.service %{buildroot}/usr/share/xdesk/files/
 install $HBB/res/128x128@2x.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/xdesk.png
-install $HBB/res/xdesk.desktop %{buildroot}/usr/share/rustdesk/files/
-install $HBB/res/xdesk-link.desktop %{buildroot}/usr/share/rustdesk/files/
+install $HBB/res/xdesk.desktop %{buildroot}/usr/share/xdesk/files/
+install $HBB/res/xdesk-link.desktop %{buildroot}/usr/share/xdesk/files/
 
 %files
 /usr/bin/xdesk
-/usr/share/rustdesk/libsciter-gtk.so
-/usr/share/rustdesk/files/migrate-xdesk-linux.sh
-/usr/share/rustdesk/files/xdesk.service
+/usr/share/xdesk/libsciter-gtk.so
+/usr/share/xdesk/files/xdesk.service
 /usr/share/icons/hicolor/256x256/apps/xdesk.png
-/usr/share/rustdesk/files/xdesk.desktop
-/usr/share/rustdesk/files/xdesk-link.desktop
-/usr/share/rustdesk/files/__pycache__/*
+/usr/share/xdesk/files/xdesk.desktop
+/usr/share/xdesk/files/xdesk-link.desktop
+/usr/share/xdesk/files/__pycache__/*
 
 %changelog
 # let's skip this for now
@@ -61,10 +59,9 @@ case "$1" in
 esac
 
 %post
-sh /usr/share/rustdesk/files/migrate-xdesk-linux.sh || exit $?
-cp /usr/share/rustdesk/files/xdesk.service /etc/systemd/system/xdesk.service
-cp /usr/share/rustdesk/files/xdesk.desktop /usr/share/applications/
-cp /usr/share/rustdesk/files/xdesk-link.desktop /usr/share/applications/
+cp /usr/share/xdesk/files/xdesk.service /etc/systemd/system/xdesk.service
+cp /usr/share/xdesk/files/xdesk.desktop /usr/share/applications/
+cp /usr/share/xdesk/files/xdesk-link.desktop /usr/share/applications/
 systemctl daemon-reload
 systemctl enable xdesk.service
 systemctl start xdesk.service

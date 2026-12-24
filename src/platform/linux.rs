@@ -3480,23 +3480,13 @@ fn switch_service(stop: bool) -> String {
         let src2 = shell_quote(&format!("{}/{}/{}2.toml", home, config_subdir, app_name0));
         let dst = shell_quote(&format!("/root/{}/", config_subdir));
 
-        if config_project != app_name0 {
-            format!("mkdir -p -m 700 {dst} && cp -f {src1} {src2} {dst};")
-        } else {
-            format!("cp -f {} {}; cp -f {} {};", src1, dst, src2, dst)
-        }
+        format!("mkdir -p -m 700 {dst} && cp -f {src1} {src2} {dst};")
     } else {
         "".to_owned()
     }
 }
 
 fn linux_integration_name() -> String {
-    if crate::is_rustdesk()
-        && std::env::current_exe()
-            .is_ok_and(|path| path.file_name().is_some_and(|name| name == "xdesk"))
-    {
-        return "xdesk".to_owned();
-    }
     crate::get_app_name().to_lowercase()
 }
 

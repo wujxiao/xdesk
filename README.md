@@ -10,11 +10,12 @@
 ## xDesk
 
 The standard desktop client uses a separate configuration directory:
-`~/Library/Preferences/com.carriez.xDesk` on macOS, `%APPDATA%\xDesk\config` on
+`~/Library/Preferences/com.dotin.xdesk` on macOS, `%APPDATA%\xDesk\config` on
 Windows, and `$XDG_CONFIG_HOME/xdesk` (default `~/.config/xdesk`) on Linux.
-Existing RustDesk settings and recent connections are not copied or deleted.
+The native configuration files are `xDesk.toml` and `xDesk2.toml`. Existing
+settings and recent connections are not migrated.
 
-New desktop logs for the standard client are written to `~/Library/Logs/xDesk`
+New desktop logs for the standard client are written to `~/Library/Logs/com.dotin.xdesk`
 on macOS, `%APPDATA%\xDesk\log` on Windows, and `~/.local/share/logs/xDesk` on
 Linux. Existing logs are left in place.
 
@@ -47,7 +48,7 @@ xDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIBUTI
 [**BINARY DOWNLOAD**](https://github.com/wujxiao/xdesk/releases)
 
 On systemd-based Linux installs, xDesk uses `xdesk.service` and `xdesk.desktop`.
-Package upgrades migrate the legacy unit only if it launches xDesk.
+Installation does not migrate or replace legacy services.
 
 ## Dependencies
 

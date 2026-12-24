@@ -676,7 +676,7 @@ def build_flutter_deb(version, features):
     system2(
         f'cp -r {flutter_build_dir}/* tmpdeb/usr/share/xdesk/')
     system2(
-        'cp ../res/xdesk.service ../res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
+        'cp ../res/xdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
     system2(
         'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
     system2(
@@ -767,7 +767,7 @@ def build_deb_from_folder(version, binary_folder):
     system2(
         f'cp -r ../{binary_folder}/* tmpdeb/usr/share/xdesk/')
     system2(
-        'cp ../res/xdesk.service ../res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
+        'cp ../res/xdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
     system2(
         'cp ../res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
     system2(
@@ -1045,7 +1045,7 @@ def main():
                 system2('mkdir -p tmpdeb/usr/share/xdesk/files/systemd/')
                 system2('mkdir -p tmpdeb/usr/share/icons/hicolor/256x256/apps/')
                 system2(
-                    'cp res/xdesk.service res/migrate-xdesk-linux.sh tmpdeb/usr/share/xdesk/files/systemd/')
+                    'cp res/xdesk.service tmpdeb/usr/share/xdesk/files/systemd/')
                 system2(
                     'cp res/128x128@2x.png tmpdeb/usr/share/icons/hicolor/256x256/apps/xdesk.png')
                 system2(

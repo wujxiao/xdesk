@@ -1,5 +1,5 @@
-use clipboard::ClipboardFile;
 use base::message_proto::*;
+use clipboard::ClipboardFile;
 
 pub fn clip_2_msg(clip: ClipboardFile) -> Message {
     match clip {
@@ -371,10 +371,7 @@ pub mod unix_file_clip {
                 log::debug!("format data response: msg_flags: {}", msg_flags);
 
                 if msg_flags != 0x1 {
-                    log::error!(
-                        "peer reported clipboard format data failure: {}",
-                        msg_flags
-                    );
+                    log::error!("peer reported clipboard format data failure: {}", msg_flags);
                     return vec![];
                 }
 
@@ -530,7 +527,7 @@ mod tests {
 
     #[test]
     fn test_file_size_flag_cleared_for_old_peer() {
-        // Two 5-byte files as a 1.5.5 Windows sender describes them.
+        // Two 5-byte files as a 1.0.1 Windows sender describes them.
         const FD_ATTRIBUTES: u32 = 0x04;
         const FD_FILESIZE: u32 = 0x40;
         let mut fgd = 2u32.to_le_bytes().to_vec();

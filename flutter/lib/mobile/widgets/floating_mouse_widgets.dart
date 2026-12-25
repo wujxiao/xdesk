@@ -489,7 +489,7 @@ class _FloatingLeftRightButtonState extends State<FloatingLeftRightButton> {
     }
   }
 
-  // 1.5.0 to 1.5.5 laid the buttons out against the full view size on Android 15+, and saved
+  // 1.5.0 to 1.0.1 laid the buttons out against the full view size on Android 15+, and saved
   // their default position on close, so a saved position can leave a button partly outside the
   // SafeArea. Replace only the coordinate that does not fit with its default: pulling the button
   // in to the edge instead can put both buttons on one spot.

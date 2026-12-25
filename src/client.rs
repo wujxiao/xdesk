@@ -4506,7 +4506,7 @@ mod os_login_tests {
             ..Default::default()
         };
         assert!(is_peer_handling_os_login(&peer("1.5.6")));
-        assert!(!is_peer_handling_os_login(&peer("1.5.5")));
+        assert!(!is_peer_handling_os_login(&peer("1.0.1")));
     }
 }
 

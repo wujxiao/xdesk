@@ -741,10 +741,9 @@ pub fn core_main() -> Option<CoreMainAction> {
 
 fn import_config(path: &str) {
     use hbb_common::{config::*, get_exe_time, get_modified_time};
-    let path2 = path.replace(".toml", "2.toml");
-    let path2 = std::path::Path::new(&path2);
     let path = std::path::Path::new(path);
-    log::info!("import config from {:?} and {:?}", path, path2);
+    let settings_path = path.with_file_name(Config2::FILE_NAME);
+    log::info!("import config from {:?} and {:?}", path, settings_path);
     let config: Config = load_path(path.into());
     if config.is_empty() {
         log::info!("Empty source config, skipped");
@@ -757,10 +756,10 @@ fn import_config(path: &str) {
             log::info!("config written");
         }
     }
-    let config2: Config2 = load_path(path2.into());
-    if get_modified_time(&path2) > get_modified_time(&Config2::file()) {
+    if get_modified_time(&settings_path) > get_modified_time(&Config2::file()) {
+        let config2: Config2 = load_path(settings_path);
         if let Err(err) = config2.store_imported() {
-            log::error!("Failed to import config2: {err}");
+            log::error!("Failed to import settings: {err}");
         }
     }
 }

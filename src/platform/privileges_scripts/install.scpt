@@ -3,8 +3,8 @@ on run {daemon_file, agent_file, user}
   set prefs_subdir to "/Library/Preferences/com.dotin.xdesk/"
   set prefs_dir to "/Users/" & user & prefs_subdir
   set root_prefs_dir to quoted form of ("/var/root" & prefs_subdir)
-  set prefs_toml to quoted form of (prefs_dir & "xDesk.toml")
-  set prefs2_toml to quoted form of (prefs_dir & "xDesk2.toml")
+  set prefs_toml to quoted form of (prefs_dir & "identity.toml")
+  set prefs2_toml to quoted form of (prefs_dir & "settings.toml")
 
   set sh1 to "echo " & quoted form of daemon_file & " > /Library/LaunchDaemons/com.dotin.xdesk_service.plist && chown root:wheel /Library/LaunchDaemons/com.dotin.xdesk_service.plist;"
 

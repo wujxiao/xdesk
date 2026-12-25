@@ -3463,6 +3463,8 @@ pub fn run_me_with(secs: u32) {
 }
 
 fn switch_service(stop: bool) -> String {
+    use hbb_common::config::Config2;
+
     // SECURITY: Use trusted home directory lookup via getpwuid instead of $HOME env var
     // to prevent confused-deputy attacks where an attacker manipulates environment variables.
     let home = get_home_dir_trusted()
@@ -3470,14 +3472,13 @@ fn switch_service(stop: bool) -> String {
         .unwrap_or_default();
     Config::set_option("stop-service".into(), if stop { "Y" } else { "" }.into());
     if !home.is_empty() && home != "/root" && !Config::get().is_empty() {
-        let app_name0 = crate::get_app_name();
         let config_project = Config::config_project_name();
         let config_subdir = format!(".config/{}", config_project.to_lowercase());
 
         // SECURITY: Quote all paths to prevent shell injection from paths containing
         // spaces, semicolons, or other special characters.
-        let src1 = shell_quote(&format!("{}/{}/{}.toml", home, config_subdir, app_name0));
-        let src2 = shell_quote(&format!("{}/{}/{}2.toml", home, config_subdir, app_name0));
+        let src1 = shell_quote(&format!("{home}/{config_subdir}/{}", Config::FILE_NAME));
+        let src2 = shell_quote(&format!("{home}/{config_subdir}/{}", Config2::FILE_NAME));
         let dst = shell_quote(&format!("/root/{}/", config_subdir));
 
         format!("mkdir -p -m 700 {dst} && cp -f {src1} {src2} {dst};")

@@ -12,8 +12,10 @@
 The standard desktop client uses a separate configuration directory:
 `~/Library/Preferences/com.dotin.xdesk` on macOS, `%APPDATA%\xDesk\config` on
 Windows, and `$XDG_CONFIG_HOME/xdesk` (default `~/.config/xdesk`) on Linux.
-The native configuration files are `xDesk.toml` and `xDesk2.toml`. Existing
-settings and recent connections are not migrated.
+Device identity is stored in `identity.toml`, runtime settings in `settings.toml`,
+local preferences in `preferences.toml`, and hardware codec probe results in
+`codec-cache.toml`. Older filenames are not read or migrated, and existing
+files are left in place.
 
 The ID/Relay Server Key is encrypted in the native configuration file. The
 settings field shows the Key only while focused and masks it on blur. Exported

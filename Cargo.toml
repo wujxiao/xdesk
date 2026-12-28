@@ -1,5 +1,5 @@
 [package]
-name = "rustdesk"
+name = "xdesk"
 version = "1.0.1"
 authors = ["dotin"]
 edition = "2021"

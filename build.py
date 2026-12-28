@@ -881,10 +881,10 @@ def build_flutter_windows(version, features, skip_portable_pack):
         f'python3 ./generate.py -f ../../{flutter_build_dir_2} -o . -e ../../{flutter_build_dir_2}/xdesk.exe')
     os.chdir('../..')
     if os.path.exists('./xdesk_portable.exe'):
-        os.replace('./target/release/rustdesk-portable-packer.exe',
+        os.replace('./target/release/xdesk-portable-packer.exe',
                    './xdesk_portable.exe')
     else:
-        os.rename('./target/release/rustdesk-portable-packer.exe',
+        os.rename('./target/release/xdesk-portable-packer.exe',
                   './xdesk_portable.exe')
     print(
         f'output location: {os.path.abspath(os.curdir)}/xdesk_portable.exe')

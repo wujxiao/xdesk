@@ -469,9 +469,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                                   ? null
                                   : translate('Enter Remote ID'),
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 5),
+                                  horizontal: 15, vertical: 7),
                               constraints: const BoxConstraints(
-                                  minHeight: 20 * 1.4 + 5 * 2)),
+                                  minHeight: 20 * 1.4 + 7 * 2)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {

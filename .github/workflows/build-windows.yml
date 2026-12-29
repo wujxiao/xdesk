@@ -8,7 +8,8 @@ on:
         default: true
       upload-tag:
         type: string
-        default: ${{ github.ref_name }}
+        description: "Tag name for release. Defaults to current branch name."
+        default: ""
       publish-update-metadata:
         type: boolean
         default: false
@@ -20,7 +21,7 @@ env:
   SCITER_RUST_VERSION: "1.75"
   LLVM_VERSION: "15.0.6"
   FLUTTER_VERSION: "3.24.5"
-  TAG_NAME: "${{ inputs.upload-tag }}"
+  TAG_NAME: ${{ inputs.upload-tag != '' && inputs.upload-tag || github.ref_name }}
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VCPKG_CMAKE_VERSION: "4.3.0"

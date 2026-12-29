@@ -8,7 +8,8 @@ on:
         default: true
       upload-tag:
         type: string
-        default: ${{ github.ref_name }}
+        description: "Tag name for release. Defaults to current branch name."
+        default: ""
       publish-update-metadata:
         type: boolean
         default: false
@@ -20,7 +21,7 @@ env:
   MAC_RUST_VERSION: "1.81"
   FLUTTER_VERSION: "3.24.5"
   FLUTTER_MACOS_ARM_VERSION: "3.44.9"
-  TAG_NAME: "${{ inputs.upload-tag }}"
+  TAG_NAME: ${{ inputs.upload-tag != '' && inputs.upload-tag || github.ref_name }}
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VERSION: "1.0.1"

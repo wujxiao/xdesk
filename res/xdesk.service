@@ -8,6 +8,11 @@ Type=simple
 ExecStart=/usr/bin/xdesk --service
 # kill --tray and --server both
 ExecStop=pkill -f "xdesk --"
+# below two lines do not work, have to use above one line
+#ExecStop=pkill -f "xdesk --tray"
+#ExecStop=pkill -f "xdesk --server"
+# The stop kills --server before it can end privacy mode. Not /usr/bin: deb removes it first.
+ExecStopPost=-/usr/share/xdesk/xdesk --repair-privacy-mode
 PIDFile=/run/xdesk.pid
 KillMode=mixed
 TimeoutStopSec=30

@@ -1420,10 +1420,13 @@ pub fn handle_mouse_simulation_(evt: &MouseEvent, conn: i32) {
             _ => {}
         },
         MOUSE_TYPE_WHEEL | MOUSE_TYPE_TRACKPAD => {
+            // X11, uinput and macOS post one event per unit while holding the input lock.
+            // Clamp before reversing direction so i32::MIN cannot overflow.
+            const MAX_WHEEL_DELTA: i32 = 10_000;
             #[allow(unused_mut)]
-            let mut x = -evt.x;
+            let mut x = -evt.x.clamp(-MAX_WHEEL_DELTA, MAX_WHEEL_DELTA);
             #[allow(unused_mut)]
-            let mut y = evt.y;
+            let mut y = evt.y.clamp(-MAX_WHEEL_DELTA, MAX_WHEEL_DELTA);
             #[cfg(not(windows))]
             {
                 y = -y;
@@ -1612,7 +1615,15 @@ pub fn handle_key(evt: &KeyEvent) {
 fn reset_input() {
     unsafe {
         let _lock = VIRTUAL_INPUT_MTX.lock();
+        // Caps Lock may still be held for a peer. `LockModesHandler` releases it on the next
+        // key without the CapsLock modifier, but only while this record says it is down.
+        let capslock_down = VIRTUAL_INPUT_STATE
+            .as_ref()
+            .map_or(false, |input| input.capslock_down);
         VIRTUAL_INPUT_STATE = VirtualInputState::new();
+        if let Some(input) = VIRTUAL_INPUT_STATE.as_mut() {
+            input.capslock_down = capslock_down;
+        }
     }
 }
 

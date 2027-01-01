@@ -228,37 +228,44 @@ Widget serverSettingsTextFormField({
       );
   if (!maskStoredKey) return field();
 
-  return Focus(
-    canRequestFocus: false,
-    child: ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, _) {
-        final masked = !Focus.of(context).hasFocus && value.text.isNotEmpty;
-        return Stack(
-          children: [
-            Opacity(
-              opacity: masked ? 0 : 1,
-              alwaysIncludeSemantics: true,
-              child: field(masked: masked),
-            ),
-            if (masked)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: InputDecorator(
-                      decoration: decoration,
-                      child: Text(
-                        maskCharacter * 32,
-                        style: Theme.of(context).textTheme.bodyLarge,
+  final focusListenable = ValueNotifier<bool>(false);
+  return StatefulBuilder(
+    builder: (context, setState) {
+      return Focus(
+        onFocusChange: (hasFocus) =>
+            setState(() => focusListenable.value = hasFocus),
+        child: ValueListenableBuilder(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final masked =
+                !focusListenable.value && value.text.isNotEmpty;
+            return Stack(
+              children: [
+                Opacity(
+                  opacity: masked ? 0 : 1,
+                  alwaysIncludeSemantics: true,
+                  child: field(masked: masked),
+                ),
+                if (masked)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: InputDecorator(
+                          decoration: decoration,
+                          child: Text(
+                            maskCharacter * 32,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        );
-      },
-    ),
+              ],
+            );
+          },
+        ),
+      );
+    },
   );
 }
 

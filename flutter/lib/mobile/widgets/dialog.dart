@@ -210,11 +210,13 @@ Widget serverSettingsTextFormField({
     contentPadding: contentPadding,
   );
   const maskCharacter = '*';
-  TextFormField field({bool masked = false}) => TextFormField(
+  TextFormField field({FocusNode? focusNode, bool masked = false}) =>
+      TextFormField(
         controller: controller,
         decoration: decoration,
         validator: validator,
         autofocus: autofocus,
+        focusNode: focusNode,
         obscureText: masked,
         obscuringCharacter: maskCharacter,
         keyboardType: TextInputType.visiblePassword,
@@ -228,45 +230,73 @@ Widget serverSettingsTextFormField({
       );
   if (!maskStoredKey) return field();
 
-  final focusListenable = ValueNotifier<bool>(false);
-  return StatefulBuilder(
-    builder: (context, setState) {
-      return Focus(
-        onFocusChange: (hasFocus) =>
-            setState(() => focusListenable.value = hasFocus),
-        child: ValueListenableBuilder(
-          valueListenable: controller,
-          builder: (context, value, _) {
-            final masked =
-                !focusListenable.value && value.text.isNotEmpty;
-            return Stack(
-              children: [
-                Opacity(
-                  opacity: masked ? 0 : 1,
-                  alwaysIncludeSemantics: true,
-                  child: field(masked: masked),
-                ),
-                if (masked)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: InputDecorator(
-                          decoration: decoration,
-                          child: Text(
-                            maskCharacter * 32,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                        ),
+  return _MaskedServerSettingsField(
+    controller: controller,
+    decoration: decoration,
+    field: field,
+  );
+}
+
+class _MaskedServerSettingsField extends StatefulWidget {
+  const _MaskedServerSettingsField({
+    required this.controller,
+    required this.decoration,
+    required this.field,
+  });
+
+  final TextEditingController controller;
+  final InputDecoration decoration;
+  final TextFormField Function({FocusNode? focusNode, bool masked}) field;
+
+  @override
+  State<_MaskedServerSettingsField> createState() =>
+      _MaskedServerSettingsFieldState();
+}
+
+class _MaskedServerSettingsFieldState
+    extends State<_MaskedServerSettingsField> {
+  static const _maskCharacter = '*';
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: Listenable.merge([widget.controller, _focusNode]),
+      builder: (context, _, __) {
+        final masked =
+            !_focusNode.hasFocus && widget.controller.text.isNotEmpty;
+        return Stack(
+          children: [
+            Opacity(
+              opacity: masked ? 0 : 1,
+              alwaysIncludeSemantics: true,
+              child: widget.field(focusNode: _focusNode, masked: masked),
+            ),
+            if (masked)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: InputDecorator(
+                      decoration: widget.decoration,
+                      child: Text(
+                        _maskCharacter * 32,
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
                   ),
-              ],
-            );
-          },
-        ),
-      );
-    },
-  );
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 void setPrivacyModeDialog(

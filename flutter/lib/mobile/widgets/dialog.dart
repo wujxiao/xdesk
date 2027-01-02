@@ -266,9 +266,9 @@ class _MaskedServerSettingsFieldState
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: Listenable.merge([widget.controller, _focusNode]),
-      builder: (context, _, __) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.controller, _focusNode]),
+      builder: (context, _) {
         final masked =
             !_focusNode.hasFocus && widget.controller.text.isNotEmpty;
         return Stack(
